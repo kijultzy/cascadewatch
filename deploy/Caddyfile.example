@@ -1,0 +1,10 @@
+# Optional alternative if your VPS uses Caddy instead of Nginx.
+# Replace example.com and 8090 with your domain and APP_PORT.
+example.com {
+    @sse path /api/stream
+    reverse_proxy @sse 127.0.0.1:8090 {
+        flush_interval -1
+    }
+
+    reverse_proxy 127.0.0.1:8090
+}

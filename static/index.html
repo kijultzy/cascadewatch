@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CascadeWatch — Cloud &amp; AI Outage &amp; Blast-Radius Radar</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-title-row">
+        <span class="brand-mark" aria-hidden="true">CW</span>
+        <div>
+          <h1>CascadeWatch</h1>
+          <p class="subtitle">Real-Time Cloud &amp; AI Infrastructure Outage &amp; Dependency Blast-Radius Radar</p>
+        </div>
+      </div>
+    </div>
+    <div class="status-controls">
+      <div id="sse-badge" class="sse-badge connecting" role="status" aria-live="polite">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="sse-text">Connecting SSE...</span>
+      </div>
+      <div id="last-poll-label" class="meta-pill">Last poll: —</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" aria-label="Global reliability telemetry">
+      <article class="kpi-card" id="kpi-posture-card">
+        <span class="kpi-label">Global Posture</span>
+        <strong class="kpi-value" id="kpi-posture">—</strong>
+        <span class="kpi-sub" id="kpi-risk-score">Max Blast Risk: —/100</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Degraded Providers</span>
+        <strong class="kpi-value" id="kpi-degraded">—</strong>
+        <span class="kpi-sub" id="kpi-active-incidents">Active incidents: —</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">90m Cascade Clusters</span>
+        <strong class="kpi-value" id="kpi-cascades">—</strong>
+        <span class="kpi-sub" id="kpi-active-cascades">Active multi-vendor clusters: —</span>
+      </article>
+      <article class="kpi-card kpi-gateway">
+        <span class="kpi-label">AI Gateway Routing</span>
+        <strong class="kpi-value-sm" id="kpi-ai-status">—</strong>
+        <span class="kpi-sub" id="kpi-ai-action">Evaluating LLM providers...</span>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="heading-providers">
+      <div class="panel-header">
+        <div>
+          <h2 id="heading-providers">Upstream Provider Matrix (8 Live Feeds)</h2>
+          <p class="panel-sub">Real-time operational health, degraded components, and 30-day empirical MTTR</p>
+        </div>
+      </div>
+      <div id="provider-grid" class="provider-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="split-grid">
+      <article class="panel" aria-labelledby="heading-blast">
+        <div class="panel-header">
+          <div>
+            <h2 id="heading-blast">Dependency Blast-Radius &amp; What-If Simulator</h2>
+            <p class="panel-sub">Weighted impact scores across 6 production workload archetypes</p>
+          </div>
+          <span id="sim-active-badge" class="sim-badge hidden">SIMULATION ACTIVE</span>
+        </div>
+
+        <form id="sim-form" class="sim-form">
+          <label class="field">
+            <span>Provider</span>
+            <select id="sim-provider" name="provider">
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="cloudflare">Cloudflare</option>
+              <option value="github">GitHub</option>
+              <option value="vercel">Vercel</option>
+              <option value="supabase">Supabase</option>
+              <option value="digitalocean">DigitalOcean</option>
+              <option value="npm">npm</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Simulated Severity</span>
+            <select id="sim-severity" name="severity">
+              <option value="minor">Minor</option>
+              <option value="major" selected>Major</option>
+              <option value="critical">Critical</option>
+              <option value="none">Operational (None)</option>
+            </select>
+          </label>
+          <div class="sim-actions">
+            <button type="submit" class="btn btn-primary">Simulate</button>
+            <button type="button" id="sim-reset" class="btn btn-ghost">Reset Live</button>
+          </div>
+        </form>
+
+        <div id="workload-list" class="workload-list"></div>
+      </article>
+
+      <article class="panel" aria-labelledby="heading-cascades">
+        <div class="panel-header">
+          <div>
+            <h2 id="heading-cascades">Cross-Provider Cascade Clusters &amp; Transitions</h2>
+            <p class="panel-sub">Correlated outages starting within 90 minutes across 2+ providers</p>
+          </div>
+        </div>
+        <div id="cascade-list" class="cascade-list"></div>
+
+        <h3 class="subpanel-title">Recent State Transitions</h3>
+        <div id="transition-list" class="transition-list"></div>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="heading-incidents">
+      <div class="panel-header">
+        <div>
+          <h2 id="heading-incidents">Live Incident Feed</h2>
+          <p class="panel-sub">Idempotently deduplicated from official Statuspage &amp; incident.io feeds</p>
+        </div>
+        <form id="filter-form" class="filter-bar">
+          <select id="filter-provider" aria-label="Filter by provider">
+            <option value="all">All Providers</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic</option>
+            <option value="cloudflare">Cloudflare</option>
+            <option value="github">GitHub</option>
+            <option value="vercel">Vercel</option>
+            <option value="supabase">Supabase</option>
+            <option value="digitalocean">DigitalOcean</option>
+            <option value="npm">npm</option>
+          </select>
+          <select id="filter-status" aria-label="Filter by status">
+            <option value="all">All Statuses</option>
+            <option value="active">Active Only</option>
+            <option value="resolved">Resolved Only</option>
+          </select>
+          <select id="filter-impact" aria-label="Filter by impact">
+            <option value="all">All Impacts</option>
+            <option value="critical">Critical</option>
+            <option value="major">Major</option>
+            <option value="minor">Minor</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="none">None</option>
+          </select>
+          <input id="filter-q" type="search" placeholder="Search incident..." aria-label="Search incident title or body">
+          <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+      </div>
+      <div id="incident-meta" class="incident-meta"></div>
+      <div id="incident-list" class="incident-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>CascadeWatch • Zero-Dependency Python Stdlib + SQLite WAL + SSE</span>
+    <span>$0 Public Telemetry • Strict CSP &amp; Anti-SSRF Guarded</span>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
